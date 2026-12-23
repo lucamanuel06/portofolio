@@ -17,15 +17,15 @@ export const mdRemarkPlugins = [remarkGfm];
 export const mdComponents: Components = {
   // H1 wordt een h2: de pagina zelf heeft al een h1
   h1: ({ children }) => (
-    <h2 className="text-2xl font-bold mt-8 mb-2">{children}</h2>
+    <h2 className="text-2xl font-semibold tracking-tight mt-8 mb-2">{children}</h2>
   ),
   // H2 koptekst — middelgroot, vetgedrukt
   h2: ({ children }) => (
-    <h2 className="text-2xl font-bold mt-8 mb-2">{children}</h2>
+    <h2 className="text-2xl font-semibold tracking-tight mt-8 mb-2">{children}</h2>
   ),
   // H3 koptekst — kleiner, halfvet
   h3: ({ children }) => (
-    <h3 className="text-xl font-bold mt-8 mb-2">{children}</h3>
+    <h3 className="text-xl font-semibold tracking-tight mt-8 mb-2">{children}</h3>
   ),
   // H4 koptekst — kleinste koptekst, halfvet
   h4: ({ children }) => (
@@ -36,7 +36,7 @@ export const mdComponents: Components = {
   // Hyperlink — blauw, onderstreept, opent in nieuw tabblad
   a: ({ children, href }) => (
     <a
-      className="text-action underline underline-offset-4"
+      className="text-foreground underline underline-offset-4"
       href={href}
       target="_blank"
       rel="noreferrer"  // Beveiligingsattribuut voor externe links
@@ -52,14 +52,14 @@ export const mdComponents: Components = {
   li: ({ children }) => <li className="my-1">{children}</li>,
   // Blokcitaat — linker rand, inspringing en gedempte tekst
   blockquote: ({ children }) => (
-    <blockquote className="border-l-2 border-line pl-3 my-3 text-soft">
+    <blockquote className="border-l-2 border-border pl-3 my-3 text-muted-foreground">
       {children}
     </blockquote>
   ),
   // Horizontale lijn — gedempte kleur met verticale marge
-  hr: () => <hr className="my-4 border-line" />,
+  hr: () => <hr className="my-4 border-border" />,
   // Vetgedrukte tekst
-  strong: ({ children }) => <strong className="font-bold">{children}</strong>,
+  strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
   // Cursieve tekst
   em: ({ children }) => <em className="italic">{children}</em>,
   // Code component — handelt zowel inline als blok code af
@@ -69,14 +69,14 @@ export const mdComponents: Components = {
     if (isBlock) {
       // Codeblok: donkere achtergrond, afgeronde hoeken, horizontaal scrollen
       return (
-        <code className="block rounded-md bg-[color-mix(in_srgb,var(--ink)_7%,transparent)] border border-line p-3 overflow-auto text-xs md:text-sm">
+        <code className="block rounded-md font-mono bg-muted border border-border p-3 overflow-auto text-xs md:text-sm">
           {children}
         </code>
       );
     }
     // Inline code: kleinere weergave met afgeronde hoeken en donkere achtergrond
     return (
-      <code className="rounded bg-[color-mix(in_srgb,var(--ink)_7%,transparent)] border border-line px-1 py-0.5 text-xs">
+      <code className="font-mono rounded bg-muted border border-border px-1 py-0.5 text-xs">
         {children}
       </code>
     );
@@ -90,16 +90,16 @@ export const mdComponents: Components = {
     </div>
   ),
   // Tabelkoptekst — licht grijze achtergrond
-  thead: ({ children }) => <thead className="bg-[color-mix(in_srgb,var(--ink)_7%,transparent)]">{children}</thead>,
+  thead: ({ children }) => <thead className="bg-muted">{children}</thead>,
   // Tabelkoptekst cel — vetgedrukt met rand
   th: ({ children }) => (
-    <th className="border border-line px-3 py-2 text-left font-semibold">
+    <th className="border border-border px-3 py-2 text-left font-semibold">
       {children}
     </th>
   ),
   // Tabelgegevens cel — met rand, uitgelijnd bovenaan
   td: ({ children }) => (
-    <td className="border border-line px-3 py-2 align-top">{children}</td>
+    <td className="border border-border px-3 py-2 align-top">{children}</td>
   ),
 };
 

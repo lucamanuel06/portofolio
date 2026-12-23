@@ -2,6 +2,10 @@
 
 import { useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { sendContactMessage } from "@/lib/email";
 
 type Field = "name" | "email" | "message";
@@ -50,28 +54,28 @@ export function ContactForm() {
   const props = (name: Field) => ({
     id: name,
     name,
-    className: "field",
+    className: "text-base aria-[invalid=true]:border-red-500 md:text-sm",
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
   });
   const error = (name: Field) =>
-    errors[name] ? <p id={`${name}-error`} className="mt-1.5 text-[color:var(--error)]">{errors[name]}</p> : null;
+    errors[name] ? <p id={`${name}-error`} className="mt-1.5 text-sm text-red-600 dark:text-red-400">{errors[name]}</p> : null;
 
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="grid gap-5">
       <div>
-        <label htmlFor="name" className="mb-1.5 block font-bold">Name</label>
-        <input {...props("name")} type="text" autoComplete="name" />
+        <Label htmlFor="name" className="mb-2 block">Name</Label>
+        <Input {...props("name")} type="text" autoComplete="name" />
         {error("name")}
       </div>
       <div>
-        <label htmlFor="email" className="mb-1.5 block font-bold">Email</label>
-        <input {...props("email")} type="email" autoComplete="email" spellCheck={false} />
+        <Label htmlFor="email" className="mb-2 block">Email</Label>
+        <Input {...props("email")} type="email" autoComplete="email" spellCheck={false} />
         {error("email")}
       </div>
       <div>
-        <label htmlFor="message" className="mb-1.5 block font-bold">Message</label>
-        <textarea
+        <Label htmlFor="message" className="mb-2 block">Message</Label>
+        <Textarea
           {...props("message")}
           rows={6}
           onKeyDown={(e) => {
@@ -80,16 +84,16 @@ export function ContactForm() {
         />
         {error("message")}
       </div>
-      <button type="submit" disabled={status === "sending"} className="btn btn-solid justify-self-start gap-2">
-        {status === "sending" ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : null}
+      <Button type="submit" disabled={status === "sending"} className="h-11 sm:h-9 justify-self-start">
+        {status === "sending" ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
         Send message
-      </button>
-      <p aria-live="polite" className="min-h-6">
+      </Button>
+      <p aria-live="polite" className="text-sm empty:-mt-5">
         {status === "sent" ? "Message sent. I’ll reply by email." : null}
         {status === "failed" ? (
           <>
             Your message wasn’t sent. Try again, or email{" "}
-            <a href="mailto:info@lucamanuel.dev" className="link">info@lucamanuel.dev</a>.
+            <a href="mailto:info@lucamanuel.dev" className="underline underline-offset-4">info@lucamanuel.dev</a>.
           </>
         ) : null}
       </p>

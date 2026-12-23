@@ -7,8 +7,9 @@ Persoonlijke portfolio website gebouwd met Next.js, waarin ik mijn projecten, va
 - **Project Showcase** — Dynamische projectenlijst opgehaald uit Supabase, met markdown beschrijvingen en een live preview als de site bereikbaar is
 - **Admin Panel** — Beveiligd beheerpaneel voor het toevoegen, bewerken en verwijderen van projecten (CRUD)
 - **Contact Formulier** — Contactformulier met server-side e-mailverzending via Resend
-- **Dark/Light Mode** — Volgt het systeem, met een schakelaar in de kop
-- **Box model-kader** — De homepagina staat in een versleepbaar kader; naam en layout passen zich aan de breedte aan
+- **Dark/Light Mode** — Standaard donker, met een schakelaar in de kop
+- **Commandomenu** — Met ⌘K / Ctrl+K snel naar elke pagina of link
+- **Open source** — Eigen openbare GitHub-repo's met een omschrijving, elk uur ververst
 
 ## Tech Stack
 
@@ -82,7 +83,7 @@ src/
 │   └── projects/           # Projecten overzicht + detail pagina
 ├── components/             # React componenten
 │   ├── ui/                 # ShadCN UI componenten
-│   ├── site/               # Kop, voet, kader en projectenlijst
+│   ├── site/               # Kop, commandomenu, codevenster en kaarten
 │   ├── markdown.tsx        # Markdown renderer
 │   └── project-card.tsx    # Herbruikbare projectkaart
 ├── hooks/                  # Custom React hooks

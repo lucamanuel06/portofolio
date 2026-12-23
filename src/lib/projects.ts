@@ -51,16 +51,25 @@ export function summarize(markdown: string) {
   return paragraph ? plain(paragraph) : "";
 }
 
-// De eerste drie punten onder een kop "Tech stack", als die er is
-export function techStack(markdown: string) {
+// Korte namen uit de lijst onder een kop "Tech stack", voor de badges
+export function techStack(markdown: string, max = 6) {
   const section = markdown.replace(/\r/g, "").split(/^#{1,6}\s*tech stack\s*$/im)[1];
   if (!section) return [];
-  return section
+  const names = section
     .split(/^#{1,6} /m)[0]
     .split("\n")
     .filter((line) => /^\s*[-*+]\s/.test(line))
-    .slice(0, 3)
-    .map((line) => plain(line.replace(/^\s*[-*+]\s/, "")));
+    .map((line) =>
+      plain(line.replace(/^\s*[-*+]\s/, ""))
+        .replace(/\([^)]*\)/g, "")
+        .split(/,| \+ | \/ /)
+        .map((name) => name.trim())
+        .filter(Boolean)
+    )
+    // Een punt met een langere zin is uitleg, geen opsomming van technologie
+    .filter((parts) => parts.every((name) => name.split(" ").length <= 3 && name.length <= 20))
+    .flat();
+  return Array.from(new Set(names)).slice(0, max);
 }
 
 // De paginatitel toont de naam al; laat een openingskop in de beschrijving dan weg

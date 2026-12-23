@@ -75,7 +75,7 @@ export default async function AdminLoginPage({
           id="password"
           name="password"
           type="password"
-          className="field"
+          className="h-10 w-full rounded-md border border-input bg-transparent px-3"
           autoFocus
           required
         />
@@ -83,7 +83,7 @@ export default async function AdminLoginPage({
         {/* Inlogknop */}
         <button
           type="submit"
-          className="rounded bg-ink text-paper px-4 py-2 hover:opacity-90"
+          className="rounded-md bg-primary text-primary-foreground px-4 py-2 hover:opacity-90"
         >
           Log in
         </button>

@@ -12,16 +12,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-body)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        // Kleuren van de publieke site (zie globals.css)
-        paper: "var(--paper)",
-        ink: "var(--ink)",
-        soft: "var(--soft)",
-        line: "var(--line)",
-        action: "var(--action)",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

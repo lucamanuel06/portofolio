@@ -1,107 +1,88 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Github } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CodeWindow } from "@/components/site/code-window";
 import { ProjectList } from "@/components/site/project-list";
-import { ResizableFrame } from "@/components/site/resizable-frame";
-import { StretchName } from "@/components/site/stretch-name";
+import { RepoList } from "@/components/site/repo-list";
+import { getRepos } from "@/lib/github";
+import { GITHUB_URL } from "@/lib/links";
 import { getProjects } from "@/lib/projects";
 
 export const dynamic = "force-dynamic";
 
-const Label = ({ children }: { children: string }) => (
-  <span aria-hidden className="layer-label">
-    {children}
-  </span>
-);
-
 async function LatestProjects() {
   const projects = await getProjects();
   if (!projects?.length) {
-    return (
-      <p className="text-lg">
-        No projects to show right now. My code is on{" "}
-        <a className="link" href="https://github.com/lucamanuel06">
-          GitHub
-        </a>
-        .
-      </p>
-    );
+    return <p className="text-muted-foreground">No projects to show right now. My code is on GitHub.</p>;
   }
-  return <ProjectList projects={projects.slice(0, 3)} level="h3" />;
+  return <ProjectList projects={projects.slice(0, 4)} level="h3" />;
+}
+
+async function OpenSource() {
+  const repos = await getRepos();
+  // Reageert GitHub niet, dan laten we het hele blok weg
+  if (!repos.length) return null;
+  return (
+    <section className="shell mt-20" aria-labelledby="open-source">
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <h2 id="open-source" className="text-2xl font-semibold tracking-tight">Open source</h2>
+        <Button asChild variant="ghost" className="-mr-4">
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">All repositories</a>
+        </Button>
+      </div>
+      <RepoList repos={repos} />
+    </section>
+  );
 }
 
 export default function Home() {
   return (
     <main>
-      <div className="shell pt-2">
-        <ResizableFrame hint="Drag the edge">
-          <div className="boxes">
-            <div className="layer layer-margin">
-              <Label>margin</Label>
-              <div className="layer layer-border">
-                <Label>border</Label>
-                <div className="layer layer-padding">
-                  <Label>padding</Label>
-                  <div className="layer-content">
-                    <div className="hero-inner">
-                      <StretchName first="Luca" last="Manuel" />
-                      <div className="hero-foot grid gap-6">
-                        <p className="max-w-[46ch] text-lg leading-snug sm:text-xl">
-                          I’m a front-end developer from the Netherlands. I
-                          build interfaces in React and Next.js that hold
-                          together at any width.
-                        </p>
-                        <div className="hero-actions">
-                          <Link href="/projects" className="btn btn-solid">
-                            See projects
-                          </Link>
-                          <Link href="/contact" className="btn">
-                            Contact me
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <section className="shell grid items-center gap-10 pt-12 lg:grid-cols-2 lg:gap-14 lg:pt-20">
+        <div>
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">Luca Manuel</h1>
+          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
+            Front-end developer from the Netherlands. I build web apps with React, Next.js and TypeScript, and
+            open-source tools when I need something that doesn’t exist yet.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg" className="h-11 sm:h-10">
+              <Link href="/projects">See projects</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-11 sm:h-10">
+              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                <Github aria-hidden /> GitHub
+              </a>
+            </Button>
           </div>
-        </ResizableFrame>
-      </div>
+        </div>
+        <CodeWindow />
+      </section>
 
-      <section className="shell mt-20 sm:mt-28" aria-labelledby="projects">
-        <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
-          <h2 id="projects" className="heading">
-            Latest projects
-          </h2>
-          <Link href="/projects" className="link py-2">
-            All projects
-          </Link>
+      <section className="shell mt-20 lg:mt-28" aria-labelledby="projects">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h2 id="projects" className="text-2xl font-semibold tracking-tight">Projects</h2>
+          <Button asChild variant="ghost" className="-mr-4">
+            <Link href="/projects">All projects</Link>
+          </Button>
         </div>
         <Suspense
-          fallback={<p className="min-h-80 text-soft">Loading projects…</p>}
+          fallback={
+            <div className="grid gap-4 md:grid-cols-2">
+              <Skeleton className="h-52" />
+              <Skeleton className="h-52" />
+            </div>
+          }
         >
           <LatestProjects />
         </Suspense>
       </section>
 
-      <section
-        className="shell mt-20 grid gap-x-10 gap-y-4 sm:mt-28 md:grid-cols-2"
-        aria-labelledby="about"
-      >
-        <h2 id="about" className="heading">
-          About me
-        </h2>
-        <div className="max-w-[60ch] text-lg leading-relaxed">
-          <p>
-            I study at Bit Academy in Purmerend, where I’ve built projects with
-            classmates and for a company. Most of my work is front-end, with
-            Node.js behind it when a project needs it.
-          </p>
-          <Link href="/about" className="link mt-3 inline-block py-2">
-            More about me
-          </Link>
-        </div>
-      </section>
+      <Suspense fallback={null}>
+        <OpenSource />
+      </Suspense>
     </main>
   );
 }
