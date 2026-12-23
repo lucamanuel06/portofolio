@@ -97,3 +97,52 @@
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
 }
+
+/* ---------- Scrollbalken ---------- */
+/* Binnen onderdelen (commandomenu, code, admin): smal en in de sitekleuren */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.5) transparent;
+}
+[cmdk-list] {
+  scrollbar-gutter: stable;
+}
+
+.page-scrollbar {
+  display: none;
+}
+/* Pagina: de eigen balk vervangt die van de browser, alleen met muis en JavaScript */
+@media (scripting: enabled) and (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  .page-scrollbar {
+    display: block;
+    visibility: hidden;
+    position: fixed;
+    z-index: 45;
+    inset: 0 0 0 auto;
+    width: 14px;
+    touch-action: none;
+  }
+  .page-scrollbar-thumb {
+    padding: 3px;
+  }
+  .page-scrollbar-thumb::before {
+    content: "";
+    display: block;
+    height: 100%;
+    margin-left: auto;
+    width: 6px;
+    border-radius: 999px;
+    background: hsl(var(--muted-foreground) / 0.5);
+    transition: background-color 150ms;
+  }
+  .page-scrollbar:hover .page-scrollbar-thumb::before,
+  .page-scrollbar[data-dragging] .page-scrollbar-thumb::before {
+    background: hsl(var(--muted-foreground));
+  }
+}

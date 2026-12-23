@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { PageScrollbar } from "@/components/site/page-scrollbar";
 import { SiteHeader } from "@/components/site/header";
 import { EMAIL, socials } from "@/lib/links";
 
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </div>
             </footer>
           </div>
+          <PageScrollbar />
         </Providers>
       </body>
     </html>
