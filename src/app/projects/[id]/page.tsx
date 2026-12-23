@@ -1,118 +1,72 @@
-// Importeer functie voor het laden van een lokaal lettertype
-import localFont from "next/font/local";
-// Importeer Next.js functie om een 404-pagina te tonen
+import { cache } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-// Importeer de server-side Supabase client
-import { createSupabaseServerClient } from "@/lib/supabase-server";
-// Importeer de Markdown renderer component
 import { Markdown } from "@/components/markdown";
+import { ResizableFrame } from "@/components/site/resizable-frame";
+import { canEmbed, getProject, summarize, withoutLeadingHeading } from "@/lib/projects";
 
-// Forceer dynamische rendering bij elke aanvraag (geen statische cache)
 export const dynamic = "force-dynamic";
 
-// Laad het Azonix lettertype voor de projecttitel
-const azonix = localFont({
-  src: "../../fonts/Azonix.otf",
-  variable: "--font-azonix",
-  weight: "100 900",
-});
+type Props = { params: Promise<{ id: string }> };
 
-// TypeScript type definitie voor een projectrij uit de database
-type ProjectRow = {
-  id: string;
-  name: string;
-  description: string;
-  image?: string | null;        // Optionele afbeeldings-URL
-  github?: string | null;       // Optionele GitHub repository URL
-  website?: string | null;      // Optionele website URL
-  created_at?: string;          // Optionele aanmaakdatum
-};
+// Eén keer ophalen voor zowel de metadata als de pagina
+const loadProject = cache(getProject);
 
-// Projectdetailpagina — server component dat een enkel project toont
-// params: bevat het dynamische route-segment {id} als Promise
-export default async function ProjectDetailsPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  // Wacht op de route parameters (Next.js 15 async params)
-  const { id } = await params;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = await loadProject((await params).id);
+  if (!project) return { title: "Page not found" };
+  return { title: project.name, description: summarize(project.description).slice(0, 160) };
+}
 
-  // Maak verbinding met de server-side Supabase client
-  const supabase = createSupabaseServerClient();
+export default async function ProjectDetailsPage({ params }: Props) {
+  const project = await loadProject((await params).id);
+  if (!project) notFound();
 
-  // Haal het project op uit de database op basis van het ID
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("id", id)         // Filter op het opgegeven ID
-    .maybeSingle();       // Geef null terug als er geen resultaat is (gooit geen fout)
-
-  // Toon 404 pagina als het project niet bestaat of als er een fout is
-  if (error || !data) {
-    notFound();
-  }
-
-  // Cast het resultaat naar het ProjectRow type
-  const project = data as ProjectRow;
+  const showSite = !project.image && project.website ? await canEmbed(project.website) : false;
 
   return (
-    // Hoofdcontainer met responsieve padding en absolute positionering
-    <main className="w-full md:p-12 min-h-screen mx-auto container p-3 pt-3 absolute z-0 inset-0">
-      {/* Projecttitel met het Azonix lettertype, gecentreerd */}
-      <h1 className={`${azonix.className} text-4xl text-center pb-4`}>
-        {project.name}
-      </h1>
+    <main className="shell pt-12 sm:pt-20">
+      <h1 className="title">{project.name}</h1>
 
-      {/* Projectinhoud: afbeelding, beschrijving en links */}
-      <div className="max-w-3xl mx-auto flex flex-col gap-4">
-        {/* Toon de projectafbeelding alleen als die beschikbaar is */}
-        {project.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={project.image}
-            alt={project.name}
-            className="w-full rounded-xl border object-cover"
-          />
-        ) : null}
-
-        {/* Render de projectbeschrijving als opgemaakte Markdown */}
-        <Markdown className="max-w-none text-base leading-relaxed">
-          {project.description}
-        </Markdown>
-
-        {/* Externe links naar GitHub en de website */}
-        <div className="flex gap-3 flex-wrap">
-          {/* GitHub link — alleen weergegeven als aanwezig */}
-          {project.github ? (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded border px-4 py-2 hover:bg-black/5"
-            >
-              View on GitHub
-            </a>
-          ) : null}
-
-          {/* Website link — alleen weergegeven als aanwezig */}
+      {project.website || project.github ? (
+        <div className="mt-8 flex flex-wrap gap-3">
           {project.website ? (
-            <a
-              href={project.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded bg-black text-white px-4 py-2 hover:opacity-90"
-            >
+            <a href={project.website} target="_blank" rel="noopener noreferrer" className="btn btn-solid">
               Visit website
             </a>
           ) : null}
+          {project.github ? (
+            <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn">
+              View on GitHub
+            </a>
+          ) : null}
         </div>
+      ) : null}
 
-        {/* Teruglink naar het projectoverzicht */}
-        <a href="/projects" className="text-sm text-blue-600 hover:underline">
-          ← Back to projects
-        </a>
-      </div>
+      {project.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={project.image} alt={`Screenshot of ${project.name}`} className="mt-12 h-auto w-full" />
+      ) : showSite ? (
+        <div className="mt-12">
+          <ResizableFrame hint="Drag the edge to see the site at other widths">
+            <iframe
+              title={`${project.name} website`}
+              src={project.website}
+              className="block h-[70vh] w-full border-2 border-line bg-white"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            />
+          </ResizableFrame>
+        </div>
+      ) : null}
+
+      <Markdown className="mt-12 max-w-[68ch] break-words text-lg leading-relaxed">
+        {withoutLeadingHeading(project.description)}
+      </Markdown>
+
+      <Link href="/projects" className="link mt-10 inline-block py-2">All projects</Link>
     </main>
   );
 }

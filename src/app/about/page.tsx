@@ -1,84 +1,40 @@
-// Markeer als client component voor interactieve onderdelen
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
 
-// Importeer UI-componenten van NextUI
-import { Button, Link } from "@nextui-org/react";
-// Importeer functie voor het laden van een lokaal lettertype
-import localFont from "next/font/local";
+export const metadata: Metadata = { title: "About" };
 
-// Laad het Azonix lettertype voor de paginatitel
-const azonix = localFont({
-  src: "../fonts/Azonix.otf",       // Pad naar het Azonix lettertype
-  variable: "--font-azonix",        // CSS-variabele voor gebruik in className
-  weight: "100 900",                // Ondersteunde lettertypegewichten
-});
+const sections = [
+  {
+    title: "What I work with",
+    text: "React, Next.js and TypeScript for most projects, with Tailwind CSS, shadcn/ui and Framer Motion for the interface. I’ve also worked with Angular and Vue, and I use Node.js when a project needs a back end.",
+  },
+  {
+    title: "What I’ve done",
+    text: "During my studies I’ve worked on projects with classmates and on a project for a company. They taught me how much a good result depends on teamwork and clear communication.",
+  },
+  {
+    title: "Where I’m going",
+    text: "I have an eye for detail and I like learning. I’m looking for new challenges where I can grow technically and build things that people find useful.",
+  },
+];
 
-// Over-mij pagina component
 export default function About() {
-
   return (
-    // Hoofdcontainer: gecentreerd, minimale schermhoogte, responsive padding
-    <div className="mx-auto md:p-12 min-h-screen pt-3 p-2 container absolute z-0 inset-0">
-
-      {/* Introductiesectie met paginatitel en korte beschrijving */}
-      <div className="mb-8">
-        {/* Paginatitel met het Azonix lettertype, gecentreerd */}
-        <h1 className={`text-4xl font-bold ${azonix.className} text-center`}>
-          About me
-        </h1>
-        {/* Korte introductietekst over wie ik ben */}
-        <p className="mt-4 text-lg text-primary/60">
-          I am a dedicated front-end developer with a passion for creating
-          modern and user-friendly web applications. I am currently combining my
-          studies at Bit Academy in Purmerend with expanding my skills in
-          front-end technologies.
-        </p>
+    <main className="shell pt-12 sm:pt-20">
+      <h1 className="title">About me</h1>
+      <p className="mt-8 max-w-[44ch] text-xl leading-relaxed sm:text-2xl">
+        I’m Luca, a front-end developer. I’m studying at Bit Academy in Purmerend and building modern,
+        user-friendly web apps along the way.
+      </p>
+      <div className="mt-16 grid gap-12 sm:mt-24">
+        {sections.map(({ title, text }) => (
+          <section key={title} className="grid gap-x-10 gap-y-3 md:grid-cols-2">
+            <h2 className="heading">{title}</h2>
+            <p className="max-w-[60ch] text-lg leading-relaxed">{text}</p>
+          </section>
+        ))}
       </div>
-
-      {/* Sectie met ervaring en vaardigheden */}
-      <div>
-        <h2 className="text-2xl font-bold">Experience and Skills</h2>
-        <div className="mt-4 space-y-4">
-
-          {/* Technische vaardigheden */}
-          <div>
-            <p className="mt-2 text-primary/60">
-              I have experience with a wide range of tools and frameworks,
-              including React, Next.js, Angular, Vue, Tailwind CSS, ShadCN,
-              Framer Motion, and TypeScript. My focus is on developing visually
-              appealing and functional interfaces, supported by solid technical
-              solutions using Node.js and JavaScript.
-            </p>
-          </div>
-
-          {/* Projectervaring */}
-          <div>
-            <h3 className="text-lg font-bold">Projects</h3>
-            <p className="mt-2 text-primary/60">
-              During my studies, I worked on various projects, including
-              collaborations with classmates and a project for a company. These
-              experiences taught me the importance of teamwork and communication
-              in delivering successful applications.
-            </p>
-          </div>
-
-          {/* Ambities en toekomstplannen */}
-          <div>
-            <h3 className="text-lg font-bold">Ambitions</h3>
-            <p className="mt-2 text-primary/60">
-              With a keen eye for detail and a thirst for learning, I am always
-              looking for new challenges. My goal is to continuously develop my
-              technical expertise while making a positive impact by building
-              innovative and scalable solutions.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Contactknop onderaan de pagina */}
-      <div className="flex justify-center pt-4 ">
-        <Button href="/contact" as={Link} variant="bordered" color="primary" className="">Contact me!</Button>
-      </div>
-    </div>
+      <Link href="/contact" className="btn btn-solid mt-16">Contact me</Link>
+    </main>
   );
 }

@@ -12,9 +12,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: "var(--font-azonix)"
+        sans: ["var(--font-body)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       colors: {
+        // Kleuren van de publieke site (zie globals.css)
+        paper: "var(--paper)",
+        ink: "var(--ink)",
+        soft: "var(--soft)",
+        line: "var(--line)",
+        action: "var(--action)",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

@@ -46,7 +46,7 @@ export default async function AdminLoginPage({
 
   return (
     // Hoofdcontainer met responsive padding
-    <main className="min-h-screen mx-auto container p-6">
+    <main className="shell py-10">
       {/* Paginatitel */}
       <h1 className="text-3xl font-bold mb-2">Admin login</h1>
       {/* Ondertitel */}
@@ -75,7 +75,7 @@ export default async function AdminLoginPage({
           id="password"
           name="password"
           type="password"
-          className="w-full rounded border px-3 py-2"
+          className="field"
           autoFocus
           required
         />
@@ -83,7 +83,7 @@ export default async function AdminLoginPage({
         {/* Inlogknop */}
         <button
           type="submit"
-          className="rounded bg-black text-white px-4 py-2 hover:opacity-90"
+          className="rounded bg-ink text-paper px-4 py-2 hover:opacity-90"
         >
           Log in
         </button>

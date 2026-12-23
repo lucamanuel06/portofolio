@@ -11,6 +11,11 @@ export const updateSession = async (request: NextRequest) => {
     request,
   });
 
+  // Zonder Supabase-instellingen (bijv. de preview) is er geen sessie om te vernieuwen
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return supabaseResponse;
+  }
+
   // Maak een Supabase client aan die cookies uit de request leest
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

@@ -1,40 +1,55 @@
-// Importeer het Metadata type van Next.js voor SEO-instellingen
-import type { Metadata } from "next";
-// Importeer functie voor het laden van lokale lettertypes
-import localFont from "next/font/local";
-// Importeer de globale CSS-stijlen
+import type { Metadata, Viewport } from "next";
+import { Anybody, Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
-// Importeer de Providers wrapper die alle context-providers bevat
 import { Providers } from "@/components/providers";
+import { SiteHeader } from "@/components/site/header";
+import { SiteFooter } from "@/components/site/footer";
 
-// Laad het Geist Sans lettertype vanuit een lokaal bestand
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",        // Pad naar het lettertypebestand
-  variable: "--font-geist-sans",      // CSS-variabele naam voor gebruik in Tailwind
-  weight: "100 900",                  // Ondersteunde gewichten (dun tot vet)
+// Koppen: variabel in breedte, zodat de naam op de homepagina kan meerekken
+const display = Anybody({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-display",
 });
 
-// Metadata voor SEO — wordt gebruikt als paginatitel en beschrijving
+// Lopende tekst
+const body = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  variable: "--font-body",
+});
+
 export const metadata: Metadata = {
-  title: "Lucamanuel",
-  description: "Created by Luca Manuel",
+  metadataBase: new URL("https://lucamanuel.dev"),
+  title: { default: "Luca Manuel, front-end developer", template: "%s | Luca Manuel" },
+  description:
+    "Portfolio of Luca Manuel, a front-end developer from the Netherlands working with React, Next.js and TypeScript.",
 };
 
-// Root layout — omhult alle pagina's in de applicatie
-// children: de inhoud van de huidige pagina die gerenderd wordt
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f8fd" },
+    { media: "(prefers-color-scheme: dark)", color: "#101b31" },
+  ],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // HTML-element met Nederlandse taalinstelling en hydration warning onderdrukking
-    <html lang="en" suppressHydrationWarning>
-      {/* Pas het Geist lettertype toe op de volledige body */}
-      <body className={geistSans.className}>
-        {/* Providers bevat thema, sidebar, en UI context */}
+    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <body>
         <Providers>
-          {children}
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-3"
+          >
+            Skip to content
+          </a>
+          <div className="flex min-h-dvh flex-col">
+            <SiteHeader />
+            <div id="content" tabIndex={-1} className="flex-1 outline-none">
+              {children}
+            </div>
+            <SiteFooter />
+          </div>
         </Providers>
       </body>
     </html>

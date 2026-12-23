@@ -1,50 +1,107 @@
-// Markeer dit als een client component zodat React hooks en browser APIs beschikbaar zijn
-"use client";
+import { Suspense } from "react";
+import Link from "next/link";
+import { ProjectList } from "@/components/site/project-list";
+import { ResizableFrame } from "@/components/site/resizable-frame";
+import { StretchName } from "@/components/site/stretch-name";
+import { getProjects } from "@/lib/projects";
 
-// Importeer UI-componenten van NextUI voor knoppen en links
-import { Button, Link } from "@nextui-org/react";
-// Importeer iconen uit de lucide-react bibliotheek
-import { Github, Mail } from "lucide-react";
+export const dynamic = "force-dynamic";
 
-// Homepagina component — de hoofdpagina van de website
-function Home() {
+const Label = ({ children }: { children: string }) => (
+  <span aria-hidden className="layer-label">
+    {children}
+  </span>
+);
+
+async function LatestProjects() {
+  const projects = await getProjects();
+  if (!projects?.length) {
+    return (
+      <p className="text-lg">
+        No projects to show right now. My code is on{" "}
+        <a className="link" href="https://github.com/lucamanuel06">
+          GitHub
+        </a>
+        .
+      </p>
+    );
+  }
+  return <ProjectList projects={projects.slice(0, 3)} level="h3" />;
+}
+
+export default function Home() {
   return (
-    // Hoofdcontainer: full-width, flexbox kolom, responsieve padding en positionering
-    <main className="w-full flex flex-col md:pt-10 max-sm:ps-5 max-sm:pt-8 md:ps-16 min-h-screen mx-auto container p-3 pt-3 absolute z-0 inset-0">
-      {/* Naam als grote koptekst bovenaan de pagina */}
-      <h1 className="text-4xl font-bold">Luca Manuel</h1>
-
-      {/* Introductietekst en knoppen — centreert op grote schermen */}
-      <div className="md:pt-60 md:max-w-3xl">
-        {/* Welkomstbericht — verborgen op kleine schermen */}
-        <h1 className="text-xl font-bold max-sm:hidden">Hi, I'm Luca Manuel</h1>
-
-        {/* Korte beschrijving van specialisatie en vaardigheden */}
-        <p className="mb-2">
-          I specialize in front-end development, working with frameworks like
-          React, Next.js. Using tools like Tailwind CSS,
-          NextUI, and Framer Motion, I create responsive, visually appealing
-          interfaces. My focus is on delivering seamless user experiences.
-        </p>
-
-        {/* Tweede alinea over opleidingservaring en projecten */}
-        <p>
-          Through my time at Bit Academy and real-world projects, I've developed
-          strong problem-solving skills and a passion for building modern,
-          user-friendly web applications tailored to unique needs.
-        </p>
-
-        {/* Knoppen rij — op mobiel gestapeld, op desktop naast elkaar */}
-        <div className="mt-3 flex gap-3 max-sm:flex-col">
-          {/* Link naar GitHub profiel — opent in nieuw tabblad */}
-          <Button as={Link} target="_blank" href="https://github.com/lucamanuel06" className=" bg-[#1A1E23] text-white"><Github />My Github</Button>
-          {/* Link naar de contactpagina */}
-          <Button as={Link} href="/contact" variant="bordered" color="primary" className=""><Mail />Contact me</Button>
-        </div>
+    <main>
+      <div className="shell pt-2">
+        <ResizableFrame hint="Drag the edge">
+          <div className="boxes">
+            <div className="layer layer-margin">
+              <Label>margin</Label>
+              <div className="layer layer-border">
+                <Label>border</Label>
+                <div className="layer layer-padding">
+                  <Label>padding</Label>
+                  <div className="layer-content">
+                    <div className="hero-inner">
+                      <StretchName first="Luca" last="Manuel" />
+                      <div className="hero-foot grid gap-6">
+                        <p className="max-w-[46ch] text-lg leading-snug sm:text-xl">
+                          I’m a front-end developer from the Netherlands. I
+                          build interfaces in React and Next.js that hold
+                          together at any width.
+                        </p>
+                        <div className="hero-actions">
+                          <Link href="/projects" className="btn btn-solid">
+                            See projects
+                          </Link>
+                          <Link href="/contact" className="btn">
+                            Contact me
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ResizableFrame>
       </div>
+
+      <section className="shell mt-20 sm:mt-28" aria-labelledby="projects">
+        <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
+          <h2 id="projects" className="heading">
+            Latest projects
+          </h2>
+          <Link href="/projects" className="link py-2">
+            All projects
+          </Link>
+        </div>
+        <Suspense
+          fallback={<p className="min-h-80 text-soft">Loading projects…</p>}
+        >
+          <LatestProjects />
+        </Suspense>
+      </section>
+
+      <section
+        className="shell mt-20 grid gap-x-10 gap-y-4 sm:mt-28 md:grid-cols-2"
+        aria-labelledby="about"
+      >
+        <h2 id="about" className="heading">
+          About me
+        </h2>
+        <div className="max-w-[60ch] text-lg leading-relaxed">
+          <p>
+            I study at Bit Academy in Purmerend, where I’ve built projects with
+            classmates and for a company. Most of my work is front-end, with
+            Node.js behind it when a project needs it.
+          </p>
+          <Link href="/about" className="link mt-3 inline-block py-2">
+            More about me
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }
-
-// Exporteer de component als standaard export zodat Next.js hem als pagina herkent
-export default Home;

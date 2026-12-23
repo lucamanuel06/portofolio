@@ -3,31 +3,42 @@
 // Importeer de Resend SDK voor het versturen van e-mails
 import { Resend } from "resend";
 
-// Maak een Resend client instantie aan met de API sleutel uit omgevingsvariabelen
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Afzender en ontvanger staan vast op de server: een server action is door iedereen
+// aan te roepen, dus de bezoeker mag deze nooit zelf kunnen bepalen.
+const TO = "info@lucamanuel.dev";
+const FROM = "Luca Manuel <noreply@lucamanuel.dev>";
+const SUBJECT = "Bericht van website lucamanuel.dev";
 
-// Verstuur een e-mail via de Resend service
-// to: het ontvangers e-mailadres
-// from: het afzenders object met naam en e-mail
-// subject: de e-mail onderwerpregel
-// data: de formuliergegevens van de bezoeker (naam, e-mail, bericht)
-async function sendEmail(
-  to: string,
-  from: { email: string; name: string },
-  subject: string,
-  data: { email: string; name: string; message: string }
-) {
+// Voorkom dat ingevulde tekst als HTML in de e-mail terechtkomt
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Verstuur het contactformulier via de Resend service
+async function sendContactMessage(input: { email: string; name: string; message: string }) {
   try {
+    const email = String(input.email ?? "").trim();
+    const name = String(input.name ?? "").trim();
+    const message = String(input.message ?? "").trim();
+
     // Valideer dat alle verplichte velden aanwezig zijn
-    if (!to || !from.email || !from.name || !subject || !data.email || !data.name || !data.message) {
+    if (!email || !name || !message) {
       throw new Error("All fields are required");
     }
 
+    // Pas hier aanmaken: zonder sleutel gooit de constructor een fout
+    const resend = new Resend(process.env.RESEND_API_KEY);
+
     // Verstuur de e-mail via de Resend API
-    const { data: result, error } = await resend.emails.send({
-      from: `${from.name} <${from.email}>`,  // Opgemaakt afzendersadres
-      to: [to],                               // Lijst met ontvangers
-      subject: subject,
+    const { error } = await resend.emails.send({
+      from: FROM,
+      to: [TO],
+      replyTo: email,
+      subject: SUBJECT,
       // HTML e-mailtemplate met gestileerde opmaak
       html: `
       <!DOCTYPE html>
@@ -86,13 +97,13 @@ async function sendEmail(
           <div class="container">
             <!-- E-mail koptekst met naam en e-mail van de afzender -->
             <div class="header">
-              <h3>Je hebt een nieuwe e-mail van ${data.name}</h3>
-              <p>Hun e-mailadres is: ✉️${data.email}</p>
+              <h3>Je hebt een nieuwe e-mail van ${escapeHtml(name)}</h3>
+              <p>Hun e-mailadres is: ✉️${escapeHtml(email)}</p>
             </div>
             <!-- Berichtinhoud -->
             <div class="content">
               <p><strong>Bericht:</strong></p>
-              <p>${data.message}</p>
+              <p style="white-space: pre-wrap">${escapeHtml(message)}</p>
             </div>
             <!-- E-mail voettekst -->
             <div class="footer">
@@ -117,5 +128,5 @@ async function sendEmail(
   }
 }
 
-// Exporteer de sendEmail functie voor gebruik in andere modules
-export { sendEmail };
+// Exporteer de functie voor gebruik in andere modules
+export { sendContactMessage };
